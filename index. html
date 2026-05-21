@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>تحدي نجوم الأحرف 3D</title>
+    <style>
+        /* تصميم عصري وجذاب للأطفال */
+        body { background: #e0e5ec; font-family: sans-serif; text-align: center; padding: 20px; }
+        .card { background: #e0e5ec; padding: 20px; border-radius: 20px; box-shadow: 10px 10px 30px #bebebe, -10px -10px 30px #ffffff; display: inline-block; width: 100%; max-width: 400px; }
+        button { margin: 10px; padding: 15px; border-radius: 10px; border: none; background: #6D5BBA; color: white; cursor: pointer; font-size: 1.1rem; }
+        img { width: 150px; margin-bottom: 20px; }
+    </style>
+</head>
+<body>
+
+<div class="card" id="app">
+    <div id="login">
+        <h1>مرحباً بك في تحدي النجوم 🌟</h1>
+        <input type="text" id="username" placeholder="اكتب اسمك هنا...">
+        <br><button onclick="login()">ابدأ المغامرة</button>
+    </div>
+
+    <div id="game" style="display:none;">
+        <div id="quiz"></div>
+    </div>
+
+    <div id="admin" style="display:none;">
+        <h1>لوحة تحكم المعلمة سرو</h1>
+        <div id="results"></div>
+    </div>
+</div>
+
+<script>
+    // 1. مصفوفة الأسئلة الكاملة (A-P)
+    const quizData = [
+        { letter: 'A', image: 'https://cdn-icons-png.flaticon.com/128/415/415733.png', correct: 'A', options: ['A', 'B', 'C'] },
+        { letter: 'B', image: 'https://cdn-icons-png.flaticon.com/128/3069/3069185.png', correct: 'B', options: ['B', 'D', 'E'] },
+        { letter: 'C', image: 'https://cdn-icons-png.flaticon.com/128/2921/2921226.png', correct: 'C', options: ['C', 'F', 'G'] },
+        { letter: 'D', image: 'https://cdn-icons-png.flaticon.com/128/2503/2503530.png', correct: 'D', options: ['D', 'H', 'I'] },
+        { letter: 'E', image: 'https://cdn-icons-png.flaticon.com/128/2474/2474443.png', correct: 'E', options: ['E', 'J', 'K'] },
+        { letter: 'F', image: 'https://cdn-icons-png.flaticon.com/128/2821/2821737.png', correct: 'F', options: ['F', 'L', 'M'] },
+        { letter: 'G', image: 'https://cdn-icons-png.flaticon.com/128/616/616430.png', correct: 'G', options: ['G', 'N', 'O'] },
+        { letter: 'H', image: 'https://cdn-icons-png.flaticon.com/128/1046/1046784.png', correct: 'H', options: ['H', 'P', 'A'] },
+        { letter: 'I', image: 'https://cdn-icons-png.flaticon.com/128/2909/2909999.png', correct: 'I', options: ['I', 'B', 'C'] },
+        { letter: 'J', image: 'https://cdn-icons-png.flaticon.com/128/2224/2224092.png', correct: 'J', options: ['J', 'D', 'E'] },
+        { letter: 'K', image: 'https://cdn-icons-png.flaticon.com/128/2756/2756382.png', correct: 'K', options: ['K', 'F', 'G'] },
+        { letter: 'L', image: 'https://cdn-icons-png.flaticon.com/128/3069/3069359.png', correct: 'L', options: ['L', 'H', 'I'] },
+        { letter: 'M', image: 'https://cdn-icons-png.flaticon.com/128/2909/2909915.png', correct: 'M', options: ['M', 'J', 'K'] },
+        { letter: 'N', image: 'https://cdn-icons-png.flaticon.com/128/2474/2474404.png', correct: 'N', options: ['N', 'L', 'O'] },
+        { letter: 'O', image: 'https://cdn-icons-png.flaticon.com/128/3069/3069273.png', correct: 'O', options: ['O', 'P', 'A'] },
+        { letter: 'P', image: 'https://cdn-icons-png.flaticon.com/128/3132/3132107.png', correct: 'P', options: ['P', 'B', 'C'] }
+    ];
+
+    let currentQ = 0; let score = 0; let studentName = "";
+
+    function login() {
+        studentName = document.getElementById('username').value.trim();
+        if (studentName.toLowerCase() === 'سرو' || studentName.toLowerCase() === 'saro') {
+            document.getElementById('login').style.display = 'none';
+            document.getElementById('admin').style.display = 'block';
+            showResults();
+        } else if (studentName !== "") {
+            document.getElementById('login').style.display = 'none';
+            document.getElementById('game').style.display = 'block';
+            loadQuestion();
+        }
+    }
+
+    function loadQuestion() {
+        const q = quizData[currentQ];
+        document.getElementById('quiz').innerHTML = `<img src="${q.image}"><h3>اختر الحرف لـ ${q.letter}</h3>` + 
+            q.options.map(o => `<button onclick="check('${o}')">${o}</button>`).join('');
+    }
+
+    function check(choice) {
+        if (choice === quizData[currentQ].correct) {
+            score += 2;
+        } else {
+            alert('حاولي مرة أخرى!'); return;
+        }
+        currentQ++;
+        if (currentQ < quizData.length) loadQuestion();
+        else {
+            let results = JSON.parse(localStorage.getItem('scores') || '[]');
+            results.push({ name: studentName, score: score });
+            localStorage.setItem('scores', JSON.stringify(results));
+            alert('انتهت اللعبة! نتيجتك: ' + score);
+            location.reload();
+        }
+    }
+
+    function showResults() {
+        let results = JSON.parse(localStorage.getItem('scores') || '[]');
+        document.getElementById('results').innerHTML = results.map(r => `<p>${r.name}: ${r.score} درجة</p>`).join('');
+    }
+</script>
+</body>
+</html>
